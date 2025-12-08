@@ -18,7 +18,7 @@ public class RankingController {
 
     @GetMapping
     public ResponseEntity<List<RankingDto>> getRanking(
-            @RequestParam String type, // "reading" or "quiz"
+            @RequestParam String type,
             @RequestParam Long userId) {
 
         return ResponseEntity.ok(rankingService.getRanking(type, userId));

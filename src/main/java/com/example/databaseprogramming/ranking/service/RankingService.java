@@ -41,16 +41,16 @@ public class RankingService {
                 label = score + "권";
             }
             else if ("quiz".equals(type)) {
-                // 1. 퀴즈 정답 점수 (문제당 10점)
+                // 퀴즈 정답 점수 (문제당 10점)
                 int correctAnswers = quizAttemptRepository.countByUserIdAndIsCorrectTrue(user.getId());
                 int quizScore = correctAnswers * 10;
 
-                // 2. [추가] 내가 만든 퀴즈가 받은 좋아요 가산점 (1개당 5점)
+                // 내가 만든 퀴즈가 받은 좋아요 가산점 (1개당 5점)
                 int receivedLikes = quizLikeRepository.countTotalLikesReceivedByCreator(user.getId());
                 int likeBonus = receivedLikes * 5;
 
                 score = quizScore + likeBonus;
-                label = score + "점"; // (좋아요 보너스 포함)
+                label = score + "점";
             }
 
             rankingList.add(RankingDto.builder()

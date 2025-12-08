@@ -22,14 +22,12 @@ public class ReadingService {
     private final ReadingRecordRepository readingRecordRepository;
     private final UserRepository userRepository;
 
-    // 저장 (기존과 동일)
+    // 저장
     @Transactional
     public void saveRecord(ReadingRecordDto dto) {
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
 
-        // 해당 날짜에 이미 기록이 있다면 덮어쓰기 혹은 에러 처리 (여기선 덮어쓰기 방식으로 수정 호출)
-        // 간단하게 신규 생성만 처리
         ReadingRecord record = ReadingRecord.builder()
                 .user(user)
                 .title(dto.getTitle())
@@ -43,7 +41,7 @@ public class ReadingService {
         readingRecordRepository.save(record);
     }
 
-    // 상세 조회 (모달 열 때 사용)
+    // 상세 조회
     @Transactional(readOnly = true)
     public ReadingRecordDto getRecordByDate(Long userId, LocalDate date) {
         return readingRecordRepository.findByUserIdAndReadingDate(userId, date)
@@ -65,7 +63,6 @@ public class ReadingService {
         ReadingRecord record = readingRecordRepository.findByUserIdAndReadingDate(dto.getUserId(), dto.getReadingDate())
                 .orElseThrow(() -> new IllegalArgumentException("수정할 기록을 찾을 수 없습니다."));
 
-        // Dirty Checking으로 자동 업데이트
         record.setTitle(dto.getTitle());
         record.setAuthor(dto.getAuthor());
         record.setPages(dto.getPages());
@@ -83,7 +80,7 @@ public class ReadingService {
         readingRecordRepository.delete(record);
     }
 
-    // 캘린더 데이터 조회 (기존과 동일)
+    // 캘린더 데이터 조회
     @Transactional(readOnly = true)
     public Map<String, String> getMonthlyCalendarData(Long userId, int year, int month) {
         LocalDate startDate = LocalDate.of(year, month, 1);
@@ -144,7 +141,7 @@ public class ReadingService {
                 .monthlyCount(monthlyCount)
                 .consecutiveDays(consecutiveDays)
                 .weeklyGoalAchieved(weeklyCount)
-                .weeklyGoalTarget(5) // 목표는 일단 5권으로 고정 (나중에 설정 기능 추가 가능)
+                .weeklyGoalTarget(5) // 목표는 일단 5권으로 고정
                 .recentRecords(recentDtos)
                 .quizAccuracy(0) // 아직 구현 안됨
                 .totalRanking(0) // 아직 구현 안됨
@@ -158,8 +155,8 @@ public class ReadingService {
         int count = 0;
         LocalDate checkDate = today;
 
-        // 만약 오늘 기록이 없으면, 어제부터 기록이 있는지 확인 (오늘 안 읽었어도 연속일이 끊기진 않은 상태로 볼지 여부 결정)
-        // 여기서는 "오늘 기록이 없으면 어제부터 체크"하는 방식으로 구현 (유연한 방식)
+        // 만약 오늘 기록이 없으면, 어제부터 기록이 있는지 확인
+        // 여기서는 오늘 기록이 없으면 어제부터 체크하는 방식으로 구현
         if (!sortedDates.contains(today)) {
             checkDate = today.minusDays(1);
         }

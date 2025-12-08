@@ -29,7 +29,7 @@ public class QuizAttempt {
     @JoinColumn(name = "quiz_id")
     private Quiz quiz;
 
-    private boolean isCorrect; // 정답 여부
+    private boolean isCorrect;
 
     @CreationTimestamp
     private LocalDateTime attemptedAt;

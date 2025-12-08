@@ -20,11 +20,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // [수정] 최신 문법: 람다식 사용
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        // [참고] "/**"를 permitAll 하면 로그인 없이 모든 곳에 들어갈 수 있습니다 (테스트용)
                         .requestMatchers("/css/**", "/js/**","/api/auth/**", "/static/**", "/**").permitAll()
                         .anyRequest().authenticated()
                 );

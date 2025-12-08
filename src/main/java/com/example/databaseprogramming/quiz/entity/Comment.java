@@ -23,14 +23,14 @@ public class Comment {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private User user; // 작성자
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quiz_id")
-    private Quiz quiz; // 대상 퀴즈
+    private Quiz quiz;
 
     @Column(nullable = false)
-    private String content; // 내용
+    private String content;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

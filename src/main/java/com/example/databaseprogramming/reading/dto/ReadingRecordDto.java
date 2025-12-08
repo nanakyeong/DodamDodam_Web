@@ -7,7 +7,7 @@ import java.time.LocalDate;
 @Data
 @Builder
 public class ReadingRecordDto {
-    private Long userId; // 프론트에서 보내줄 사용자 ID
+    private Long userId;
     private String title;
     private String author;
     private Integer pages;

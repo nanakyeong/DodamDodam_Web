@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 public class QuizDto {
     private Long id;
     private Long creatorId;
-    private String creatorName; // 화면 표시용 닉네임
+    private String creatorName;
 
     private String bookTitle;
     private String bookAuthor;
@@ -20,7 +20,7 @@ public class QuizDto {
     private String optionC;
     private String optionD;
 
-    private String correctAnswer; // 생성할 때만 씀 (클라이언트에는 안보내거나 숨김)
+    private String correctAnswer;
     private String difficulty;
     private String explanation;
 

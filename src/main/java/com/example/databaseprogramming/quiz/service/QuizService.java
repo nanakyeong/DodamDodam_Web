@@ -24,10 +24,9 @@ public class QuizService {
     private final QuizAttemptRepository quizAttemptRepository;
     private final UserRepository userRepository;
 
-    // 퀴즈 생성 (기존 유지)
+    // 퀴즈 생성
     @Transactional
     public void createQuiz(QuizDto dto) {
-        // ... (기존 코드와 동일)
         User user = userRepository.findById(dto.getCreatorId())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -48,10 +47,9 @@ public class QuizService {
         quizRepository.save(quiz);
     }
 
-    // [수정] 퀴즈 목록 조회 (페이징 적용)
+    // 퀴즈 목록 조회
     @Transactional(readOnly = true)
     public Page<QuizDto> getAllQuizzes(Pageable pageable) {
-        // Repository가 Page<Quiz>를 반환하므로 map을 통해 DTO로 변환
         return quizRepository.findAllByOrderByCreatedAtDesc(pageable)
                 .map(q -> QuizDto.builder()
                         .id(q.getId())
@@ -66,10 +64,8 @@ public class QuizService {
                         .build());
     }
 
-    // solveQuiz, getUserStats 등 나머지 메서드는 기존 유지...
     @Transactional
     public Map<String, Object> solveQuiz(QuizSolveRequest request) {
-        // ... (기존 코드 생략 - 변경 없음)
         Quiz quiz = quizRepository.findById(request.getQuizId())
                 .orElseThrow(() -> new IllegalArgumentException("Quiz not found"));
         User user = userRepository.findById(request.getUserId())
@@ -95,7 +91,6 @@ public class QuizService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> getUserStats(Long userId) {
-        // ... (기존 코드 생략 - 변경 없음)
         int totalAttempts = quizAttemptRepository.countByUserId(userId);
         int correctCount = quizAttemptRepository.countByUserIdAndIsCorrectTrue(userId);
         int accuracy = totalAttempts == 0 ? 0 : (int)((double)correctCount / totalAttempts * 100);

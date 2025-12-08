@@ -21,17 +21,17 @@ public class UserService {
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
 
-        // 1. 현재 비밀번호 확인 (보안)
+        // 1. 현재 비밀번호 확인
         if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
             throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
         }
 
-        // 2. 닉네임 변경 (중복 체크 필요 시 추가 가능)
+        // 2. 닉네임 변경
         if (dto.getNickname() != null && !dto.getNickname().isEmpty()) {
             user.setNickname(dto.getNickname());
         }
 
-        // 3. 비밀번호 변경 (입력된 경우에만)
+        // 3. 비밀번호 변경
         if (dto.getNewPassword() != null && !dto.getNewPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         }

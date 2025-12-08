@@ -20,23 +20,20 @@ public class AuthService {
     
     @Transactional
     public AuthResponse signup(SignupRequest request) {
-        // 이메일 중복 체크
         if (userRepository.existsByEmail(request.getEmail())) {
             return AuthResponse.builder()
                     .success(false)
                     .message("이미 사용 중인 이메일입니다.")
                     .build();
         }
-        
-        // 닉네임 중복 체크
+
         if (userRepository.existsByNickname(request.getNickname())) {
             return AuthResponse.builder()
                     .success(false)
                     .message("이미 사용 중인 닉네임입니다.")
                     .build();
         }
-        
-        // 사용자 생성
+
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())

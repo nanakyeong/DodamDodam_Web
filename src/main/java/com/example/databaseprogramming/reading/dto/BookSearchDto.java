@@ -8,7 +8,7 @@ import lombok.Data;
 public class BookSearchDto {
     private String title;
     private String author;
-    private String coverUrl; // 책 표지 이미지 URL
+    private String coverUrl;
     private String publisher;
     private String isbn;
 }

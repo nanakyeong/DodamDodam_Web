@@ -18,7 +18,7 @@ public class ReadingController {
 
     private final ReadingService readingService;
 
-    // 1. 저장 (POST)
+    // 1. 저장
     @PostMapping
     public ResponseEntity<?> saveRecord(@RequestBody ReadingRecordDto dto) {
         try {
@@ -29,7 +29,7 @@ public class ReadingController {
         }
     }
 
-    // 2. 수정 (PUT)
+    // 2. 수정
     @PutMapping
     public ResponseEntity<?> updateRecord(@RequestBody ReadingRecordDto dto) {
         try {
@@ -40,7 +40,7 @@ public class ReadingController {
         }
     }
 
-    // 3. 삭제 (DELETE)
+    // 3. 삭제
     @DeleteMapping
     public ResponseEntity<?> deleteRecord(
             @RequestParam Long userId,
@@ -53,7 +53,7 @@ public class ReadingController {
         }
     }
 
-    // 4. 상세 조회 (모달 오픈용)
+    // 4. 상세 조회
     @GetMapping("/detail")
     public ResponseEntity<?> getRecordDetail(
             @RequestParam Long userId,

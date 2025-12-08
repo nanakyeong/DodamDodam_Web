@@ -10,7 +10,7 @@ public interface QuizLikeRepository extends JpaRepository<QuizLike, Long> {
     void deleteByQuizIdAndUserId(Long quizId, Long userId);
     int countByQuizId(Long quizId);
 
-    // [랭킹용] 특정 유저가 만든 퀴즈들이 받은 총 좋아요 수
+    // (랭킹용) 특정 유저가 만든 퀴즈들이 받은 총 좋아요 수
     @Query("SELECT COUNT(ql) FROM QuizLike ql WHERE ql.quiz.creator.id = :creatorId")
     int countTotalLikesReceivedByCreator(@Param("creatorId") Long creatorId);
 }

@@ -30,18 +30,16 @@ public class QuizController {
         }
     }
 
-    // 2. [수정] 퀴즈 목록 조회 (페이징)
-    // 예: /api/quiz?page=0&size=6
+    // 2. 퀴즈 목록 조회
     @GetMapping
     public ResponseEntity<Page<QuizDto>> getAllQuizzes(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "6") int size
     ) {
-        // PageRequest.of(페이지번호, 사이즈) -> 0페이지부터 6개씩
         return ResponseEntity.ok(quizService.getAllQuizzes(PageRequest.of(page, size)));
     }
 
-    // 3. 퀴즈 정답 제출 (기존 유지)
+    // 3. 퀴즈 정답 제출
     @PostMapping("/solve")
     public ResponseEntity<?> solveQuiz(@RequestBody QuizSolveRequest request) {
         try {
@@ -52,7 +50,7 @@ public class QuizController {
         }
     }
 
-    // 4. 내 퀴즈 통계 (기존 유지)
+    // 4. 내 퀴즈 통계
     @GetMapping("/stats")
     public ResponseEntity<?> getStats(@RequestParam Long userId) {
         return ResponseEntity.ok(quizService.getUserStats(userId));

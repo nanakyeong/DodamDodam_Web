@@ -33,7 +33,6 @@ public class User {
     @Column(nullable = false, unique = true)
     private String nickname;
 
-    // [추가] 프로필 이미지 URL (기본값 null)
     private String profileImageUrl;
 
     @CreationTimestamp

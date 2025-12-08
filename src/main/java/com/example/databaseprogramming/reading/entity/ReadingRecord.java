@@ -25,25 +25,25 @@ public class ReadingRecord {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user; // 작성자
+    private User user;
 
     @Column(nullable = false)
-    private String title; // 책 제목
+    private String title;
 
-    private String author; // 저자
+    private String author;
 
-    private Integer pages; // 읽은 페이지 수
+    private Integer pages;
 
     @Column(nullable = false)
-    private String status; // 읽은 상태 (READING, COMPLETED, STARTED 등)
+    private String status;
 
-    private Integer rating; // 별점 (1~5)
+    private Integer rating;
 
     @Column(length = 500)
-    private String memo; // 독서 메모
+    private String memo;
 
     @Column(nullable = false)
-    private LocalDate readingDate; // 독서 날짜 (캘린더 표시용)
+    private LocalDate readingDate;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

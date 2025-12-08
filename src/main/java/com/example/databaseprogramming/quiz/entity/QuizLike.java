@@ -9,8 +9,9 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "quiz_likes", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"user_id", "quiz_id"}) // 중복 좋아요 방지
+        @UniqueConstraint(columnNames = {"user_id", "quiz_id"})
 })
+
 @Data
 @Builder
 @NoArgsConstructor

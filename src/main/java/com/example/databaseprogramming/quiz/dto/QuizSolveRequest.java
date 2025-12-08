@@ -6,5 +6,5 @@ import lombok.Data;
 public class QuizSolveRequest {
     private Long userId;
     private Long quizId;
-    private String selectedAnswer; // "A", "B"...
+    private String selectedAnswer;
 }

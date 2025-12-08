@@ -23,27 +23,26 @@ public class Quiz {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_id")
-    private User creator; // 출제자
+    private User creator;
 
-    private String bookTitle;   // 책 제목
-    private String bookAuthor;  // 책 저자
+    private String bookTitle;
+    private String bookAuthor;
 
     @Column(nullable = false)
-    private String question;    // 질문
+    private String question;
 
-    // 4지 선다
     private String optionA;
     private String optionB;
     private String optionC;
     private String optionD;
 
     @Column(nullable = false)
-    private String correctAnswer; // 정답 (A, B, C, D)
+    private String correctAnswer;
 
-    private String difficulty;    // 난이도 (쉬움, 보통, 어려움)
+    private String difficulty;
 
     @Column(columnDefinition = "TEXT")
-    private String explanation;   // 해설
+    private String explanation;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

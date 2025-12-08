@@ -53,7 +53,7 @@ public class CommentService {
                 .build());
     }
 
-    // 좋아요 토글 (누르면 On/Off)
+    // 좋아요 토글
     @Transactional
     public Map<String, Object> toggleLike(Long quizId, Long userId) {
         boolean exists = quizLikeRepository.existsByQuizIdAndUserId(quizId, userId);
