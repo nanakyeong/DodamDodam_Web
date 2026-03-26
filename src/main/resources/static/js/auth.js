@@ -1,13 +1,11 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // === 기존 모달 관련 요소 ===
     const loginModal = document.getElementById('loginModal');
     const signupModal = document.getElementById('signupModal');
-    const mypageModal = document.getElementById('mypageModal'); // 추가됨
+    const mypageModal = document.getElementById('mypageModal');
 
     const btnLogin = document.querySelector('.btn-login');
     const btnSignup = document.querySelector('.btn-signup');
 
-    // === 1. 로그인 상태 확인 및 UI 업데이트 ===
     checkLoginStatus();
 
     function checkLoginStatus() {
@@ -17,7 +15,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (userJson && navButtons) {
             const user = JSON.parse(userJson);
 
-            // [수정] 마이페이지 버튼 및 로그아웃 버튼 표시
             navButtons.innerHTML = `
                 <span class="user-welcome" style="margin-right: 10px; font-size: 0.95rem;">
                     <strong>${user.nickname}</strong>님
@@ -26,42 +23,60 @@ document.addEventListener('DOMContentLoaded', function() {
                 <button class="btn-logout" style="margin-left: 5px; padding: 0.5rem 1rem; border: 1px solid #ddd; background: #f5f5f5; cursor: pointer; border-radius: 4px;">로그아웃</button>
             `;
 
-            // 동적으로 생성된 버튼에 이벤트 리스너 추가
             document.querySelector('.btn-logout').addEventListener('click', logout);
 
-            // 마이페이지 버튼 클릭 시
             document.querySelector('.btn-mypage').addEventListener('click', () => {
-                // 모달 열 때 현재 정보 채워넣기
-                const currentUser = JSON.parse(localStorage.getItem('user')); // 최신 정보 다시 로드
+                const currentUser = JSON.parse(localStorage.getItem('user'));
                 if(document.getElementById('editNickname')) document.getElementById('editNickname').value = currentUser.nickname;
-                if(document.getElementById('editProfileUrl')) document.getElementById('editProfileUrl').value = currentUser.profileImageUrl || '';
 
-                // 비밀번호 필드 초기화
+                const profileImgUrl = currentUser.profileImageUrl || '';
+                if(document.getElementById('editProfileUrl')) document.getElementById('editProfileUrl').value = profileImgUrl;
+
+                const profilePreview = document.getElementById('profilePreview');
+                const dropText = document.getElementById('dropText');
+
+                if (profileImgUrl && profilePreview) {
+                    profilePreview.src = profileImgUrl;
+                    profilePreview.style.display = 'block';
+                    if(dropText) dropText.style.display = 'none';
+                } else if(profilePreview) {
+                    profilePreview.style.display = 'none';
+                    if(dropText) dropText.style.display = 'block';
+                }
+
                 document.getElementById('editNewPassword').value = '';
                 document.getElementById('editCurrentPassword').value = '';
 
-                // 탭 초기화 (정보 수정 탭으로)
                 switchTab('profile');
                 openModal(mypageModal);
             });
 
         } else {
-            // 비로그인 상태: 기존 버튼 이벤트 연결
             if (btnLogin) btnLogin.addEventListener('click', () => openModal(loginModal));
             if (btnSignup) btnSignup.addEventListener('click', () => openModal(signupModal));
         }
     }
 
-    // === 2. 로그아웃 함수 ===
     function logout() {
-        if(confirm('로그아웃 하시겠습니까?')) {
-            localStorage.removeItem('user'); // 저장된 유저 정보 삭제
-            alert('로그아웃 되었습니다.');
-            location.href = 'index.html'; // 메인으로 이동
-        }
+        Swal.fire({
+            title: '로그아웃',
+            text: "정말 로그아웃 하시겠습니까?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#667eea',
+            cancelButtonColor: '#d33',
+            confirmButtonText: '로그아웃',
+            cancelButtonText: '취소'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                localStorage.removeItem('user');
+                Swal.fire('로그아웃 완료', '안녕히 가세요!', 'success').then(() => {
+                    location.href = 'index.html';
+                });
+            }
+        });
     }
 
-    // === 3. 마이페이지 탭 전환 로직 ===
     const tabLinks = document.querySelectorAll('.mypage-tabs .tab-link');
     tabLinks.forEach(link => {
         link.addEventListener('click', function() {
@@ -71,18 +86,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function switchTab(tabName) {
-        // 탭 버튼 스타일 업데이트
         document.querySelectorAll('.mypage-tabs .tab-link').forEach(t => {
             if(t.dataset.tab === tabName) t.classList.add('active');
             else t.classList.remove('active');
         });
 
-        // 탭 컨텐츠 표시/숨김
         document.getElementById('tab-profile').style.display = tabName === 'profile' ? 'block' : 'none';
         document.getElementById('tab-withdraw').style.display = tabName === 'withdraw' ? 'block' : 'none';
     }
 
-    // === 4. 회원 정보 수정 처리 ===
     const btnUpdateProfile = document.getElementById('btnUpdateProfile');
     if (btnUpdateProfile) {
         btnUpdateProfile.addEventListener('click', async () => {
@@ -93,12 +105,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const currentPassword = document.getElementById('editCurrentPassword').value;
 
             if (!currentPassword) {
-                alert('본인 확인을 위해 현재 비밀번호를 입력해주세요.');
+                Swal.fire('알림', '본인 확인을 위해 현재 비밀번호를 입력해주세요.', 'warning');
                 return;
             }
 
             try {
-                const res = await fetch('http://localhost:8080/api/users/profile', {
+                const res = await fetch('http://140.245.76.252:8080/api/users/profile', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -112,55 +124,65 @@ document.addEventListener('DOMContentLoaded', function() {
                 const data = await res.json();
 
                 if (data.success) {
-                    alert(data.message);
-                    // 정보가 수정되었으므로 로그아웃 처리 (보안상 재로그인 권장)
-                    localStorage.removeItem('user');
-                    location.href = 'index.html';
+                    Swal.fire('성공', data.message, 'success').then(() => {
+                        localStorage.removeItem('user');
+                        location.href = 'index.html';
+                    });
                 } else {
-                    alert(data.message);
+                    Swal.fire('실패', data.message, 'error');
                 }
             } catch (e) {
                 console.error(e);
-                alert('수정 중 오류가 발생했습니다.');
+                Swal.fire('오류', '수정 중 오류가 발생했습니다.', 'error');
             }
         });
     }
 
-    // === 5. 회원 탈퇴 처리 ===
     const btnWithdraw = document.getElementById('btnWithdraw');
     if (btnWithdraw) {
         btnWithdraw.addEventListener('click', async () => {
-            if(!confirm('정말로 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
+            Swal.fire({
+                title: '정말 탈퇴하시겠습니까?',
+                text: "이 작업은 되돌릴 수 없습니다.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#ccc',
+                confirmButtonText: '탈퇴하기',
+                cancelButtonText: '취소'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const user = JSON.parse(localStorage.getItem('user'));
+                    const password = document.getElementById('withdrawPassword').value;
 
-            const user = JSON.parse(localStorage.getItem('user'));
-            const password = document.getElementById('withdrawPassword').value;
+                    if (!password) {
+                        Swal.fire('알림', '탈퇴 확인을 위해 비밀번호를 입력해주세요.', 'warning');
+                        return;
+                    }
 
-            if (!password) {
-                alert('탈퇴 확인을 위해 비밀번호를 입력해주세요.');
-                return;
-            }
+                    try {
+                        const res = await fetch(`http://140.245.76.252:8080/api/users/withdraw?userId=${user.id}&password=${encodeURIComponent(password)}`, {
+                            method: 'DELETE'
+                        });
+                        const data = await res.json();
 
-            try {
-                const res = await fetch(`http://localhost:8080/api/users/withdraw?userId=${user.id}&password=${encodeURIComponent(password)}`, {
-                    method: 'DELETE'
-                });
-                const data = await res.json();
-
-                if (data.success) {
-                    alert(data.message);
-                    localStorage.removeItem('user');
-                    location.href = 'index.html';
-                } else {
-                    alert(data.message);
+                        if (data.success) {
+                            Swal.fire('탈퇴 완료', data.message, 'success').then(() => {
+                                localStorage.removeItem('user');
+                                location.href = 'index.html';
+                            });
+                        } else {
+                            Swal.fire('실패', data.message, 'error');
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        Swal.fire('오류', '오류가 발생했습니다.', 'error');
+                    }
                 }
-            } catch (e) {
-                console.error(e);
-                alert('오류가 발생했습니다.');
-            }
+            });
         });
     }
 
-    // === 6. 모달 공통 닫기 로직 ===
     document.querySelectorAll('.modal-close').forEach(btn => {
         btn.addEventListener('click', function() {
             closeModal(loginModal);
@@ -169,14 +191,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 모달 외부 클릭 시 닫기
     window.addEventListener('click', function(e) {
         if (e.target === loginModal) closeModal(loginModal);
         if (e.target === signupModal) closeModal(signupModal);
         if (e.target === mypageModal) closeModal(mypageModal);
     });
 
-    // 모달 간 전환 (로그인 <-> 회원가입)
     const showSignupFromLogin = document.getElementById('showSignupFromLogin');
     const showLoginFromSignup = document.getElementById('showLoginFromSignup');
 
@@ -196,7 +216,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // === 7. 로그인 요청 ===
     const loginFormBtn = loginModal?.querySelector('.btn-submit');
     if (loginFormBtn) {
         loginFormBtn.addEventListener('click', async function() {
@@ -204,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const password = loginModal.querySelector('input[type="password"]').value;
 
             try {
-                const response = await fetch('http://localhost:8080/api/auth/login', {
+                const response = await fetch('http://140.245.76.252:8080/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email, password })
@@ -213,21 +232,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 const data = await response.json();
 
                 if (data.success) {
-                    alert('로그인 성공!');
                     localStorage.setItem('user', JSON.stringify(data.user));
                     closeModal(loginModal);
-                    location.reload();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: '로그인 성공',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        location.reload();
+                    });
                 } else {
-                    alert(data.message);
+                    Swal.fire('로그인 실패', data.message, 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('로그인 중 오류가 발생했습니다.');
+                Swal.fire('오류', '로그인 중 오류가 발생했습니다.', 'error');
             }
         });
     }
 
-    // === 8. 회원가입 요청 ===
     const signupFormBtn = signupModal?.querySelector('.btn-submit');
     if (signupFormBtn) {
         signupFormBtn.addEventListener('click', async function() {
@@ -239,12 +264,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const nickname = inputs[4].value;
 
             if (password !== passwordConfirm) {
-                alert('비밀번호가 일치하지 않습니다.');
+                Swal.fire('오류', '비밀번호가 일치하지 않습니다.', 'warning');
                 return;
             }
 
             try {
-                const response = await fetch('http://localhost:8080/api/auth/signup', {
+                const response = await fetch('http://140.245.76.252:8080/api/auth/signup', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, email, password, nickname })
@@ -253,17 +278,111 @@ document.addEventListener('DOMContentLoaded', function() {
                 const data = await response.json();
 
                 if (data.success) {
-                    alert('회원가입 성공! 로그인해주세요.');
+                    Swal.fire('가입 성공', '회원가입이 완료되었습니다. 로그인해주세요.', 'success');
                     closeModal(signupModal);
                     openModal(loginModal);
                 } else {
-                    alert(data.message);
+                    Swal.fire('가입 실패', data.message, 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('회원가입 중 오류가 발생했습니다.');
+                Swal.fire('오류', '회원가입 중 오류가 발생했습니다.', 'error');
             }
         });
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const imageInput = document.getElementById('imageInput');
+    const editProfileUrl = document.getElementById('editProfileUrl');
+    const profilePreview = document.getElementById('profilePreview');
+    const dropText = document.getElementById('dropText');
+
+    if (dropZone && imageInput) {
+        dropZone.addEventListener('click', () => imageInput.click());
+
+        imageInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                uploadImage(this.files[0]);
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#667eea';
+                dropZone.style.backgroundColor = '#f0f7ff';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#ccc';
+                dropZone.style.backgroundColor = '#fafafa';
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                uploadImage(files[0]);
+            }
+        });
+
+        window.addEventListener('paste', (e) => {
+            const mypageModal = document.getElementById('mypageModal');
+            if (!mypageModal.classList.contains('active')) return;
+
+            if (e.clipboardData && e.clipboardData.items) {
+                const items = e.clipboardData.items;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf('image') !== -1) {
+                        const file = items[i].getAsFile();
+                        uploadImage(file);
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    async function uploadImage(file) {
+        if (!file.type.startsWith('image/')) {
+            Swal.fire('오류', '이미지 파일만 업로드 가능합니다.', 'error');
+            return;
+        }
+
+        dropText.textContent = '업로드 중...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('http://140.245.76.252:8080/api/files/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                editProfileUrl.value = data.url;
+
+                profilePreview.src = data.url;
+                profilePreview.style.display = 'block';
+                dropText.style.display = 'none';
+            } else {
+                Swal.fire('실패', '이미지 업로드에 실패했습니다.', 'error');
+                dropText.innerHTML = '이미지를 드래그하거나 클릭<br><span style="font-size: 0.8rem; color: #aaa;">(Ctrl+V 붙여넣기 가능)</span>';
+            }
+        } catch (e) {
+            console.error(e);
+            Swal.fire('오류', '업로드 중 오류가 발생했습니다.', 'error');
+            dropText.innerHTML = '이미지를 드래그하거나 클릭<br><span style="font-size: 0.8rem; color: #aaa;">(Ctrl+V 붙여넣기 가능)</span>';
+        }
     }
 });
 

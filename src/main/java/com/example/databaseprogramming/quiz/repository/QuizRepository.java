@@ -10,4 +10,5 @@ import java.util.List;
 public interface QuizRepository extends JpaRepository<Quiz, Long> {
     Page<Quiz> findAllByOrderByCreatedAtDesc(Pageable pageable);
     int countByCreatorId(Long creatorId);
+    void deleteByCreatorId(Long creatorId);
 }

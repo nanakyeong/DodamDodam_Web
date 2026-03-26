@@ -5,104 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>독서 퀴즈 - 독서 습관 커뮤니티</title>
     <link rel="stylesheet" href="css/styles.css">
-    <style>
-        /* 좋아요 버튼 스타일 */
-        .like-section {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            margin-left: 10px;
-            padding: 5px 10px;
-            background: #fff0f0;
-            border-radius: 20px;
-        }
-        #btnLike {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            color: #ccc;
-            cursor: pointer;
-            transition: transform 0.2s, color 0.2s;
-            line-height: 1;
-        }
-        #btnLike:hover {
-            transform: scale(1.2);
-        }
-        #btnLike.active {
-            color: #ff6b6b;
-        }
-
-        /* 댓글 섹션 스타일 */
-        .comment-section {
-            margin-top: 20px;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
-        }
-        .comment-list {
-            background: #f9f9f9;
-            border-radius: 8px;
-            padding: 10px;
-            max-height: 200px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-        }
-        .comment-item {
-            margin-bottom: 8px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #eee;
-            font-size: 0.9rem;
-        }
-        .comment-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-        .comment-user {
-            font-weight: bold;
-            color: #333;
-            margin-right: 5px;
-        }
-        .comment-content {
-            color: #555;
-        }
-        .comment-date {
-            font-size: 0.75rem;
-            color: #999;
-            float: right;
-        }
-        .comment-input-area {
-            display: flex;
-            gap: 8px;
-        }
-
-        /* 더 보기 버튼 스타일 */
-        .load-more-container {
-            text-align: center;
-            margin: 2rem 0;
-        }
-        #btnLoadMore {
-            padding: 0.8rem 2rem;
-            background: white;
-            border: 2px solid #667eea;
-            color: #667eea;
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: none;
-        }
-        #btnLoadMore:hover {
-            background: #667eea;
-            color: white;
-            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
-        }
-
-        /* [추가] 마이페이지 탭 스타일 */
-        .mypage-tabs { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-        .tab-link { background: none; border: none; padding: 10px 5px; cursor: pointer; font-size: 1rem; color: #666; transition: color 0.3s; }
-        .tab-link.active { color: #667eea; font-weight: bold; border-bottom: 2px solid #667eea; }
-        .tab-link.danger.active { color: #f44336; border-bottom-color: #f44336; }
-    </style>
 </head>
 <body>
 <nav class="navbar">
@@ -384,10 +286,20 @@
                     <label>닉네임</label>
                     <input type="text" id="editNickname" class="form-input" placeholder="변경할 닉네임">
                 </div>
+
                 <div class="form-group">
-                    <label>프로필 이미지 URL</label>
-                    <input type="text" id="editProfileUrl" class="form-input" placeholder="이미지 URL 입력 (선택)">
+                    <label>프로필 이미지</label>
+                    <div id="dropZone" style="border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 150px;">
+                        <img id="profilePreview" src="" alt="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; display: none; margin-bottom: 10px; border: 1px solid #ddd;">
+                        <p id="dropText" style="color: #888; font-size: 0.9rem; margin: 0; line-height: 1.5;">
+                            이미지를 드래그하거나 클릭<br>
+                            <span style="font-size: 0.8rem; color: #aaa;">(Ctrl+V 붙여넣기 가능)</span>
+                        </p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <input type="hidden" id="editProfileUrl">
                 </div>
+
                 <div class="form-group">
                     <label>새 비밀번호 (변경 시에만 입력)</label>
                     <input type="password" id="editNewPassword" class="form-input" placeholder="새 비밀번호">
@@ -414,6 +326,7 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="js/auth.js"></script>
 <script src="js/quiz.js"></script>
 </body>

@@ -11,4 +11,6 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     // 특정 유저가 정답을 맞춘 횟수 조회
     int countByUserIdAndIsCorrectTrue(Long userId);
 
+    void deleteByUserId(Long userId);
+
 }

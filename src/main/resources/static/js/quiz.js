@@ -2,32 +2,25 @@ document.addEventListener('DOMContentLoaded', function() {
     const quizModal = document.getElementById('quizModal');
     const createQuizModal = document.getElementById('createQuizModal');
     const quizGrid = document.querySelector('.quiz-grid');
-    const btnLoadMore = document.getElementById('btnLoadMore'); // 더보기 버튼
+    const btnLoadMore = document.getElementById('btnLoadMore');
 
-    // [추가] 페이징 상태 변수
     let currentPage = 0;
-    const pageSize = 6; // 한 번에 불러올 개수 (백엔드 설정과 맞춤)
-    let isLastPage = false; // 마지막 페이지 여부
+    const pageSize = 6;
+    let isLastPage = false;
 
-    // 현재 열려있는 퀴즈 ID (댓글/좋아요용)
     let currentQuizIdForComments = null;
 
-    // === 1. 초기 로드 ===
-    loadQuizzes(0); // 0페이지 로드
+    loadQuizzes(0);
     loadStats();
 
-    // === 2. 퀴즈 목록 불러오기 (페이징 적용) ===
     async function loadQuizzes(page) {
         try {
-            // 백엔드가 Page<QuizDto>를 반환하므로 ?page=0&size=6 형태로 호출
-            const response = await fetch(`http://localhost:8080/api/quiz?page=${page}&size=${pageSize}`);
+            const response = await fetch(`http://140.245.76.252:8080/api/quiz?page=${page}&size=${pageSize}`);
             const data = await response.json();
-            // 응답 구조: { content: [...], last: boolean, totalPages: int, ... }
 
-            const quizzes = data.content; // 실제 데이터 리스트
-            isLastPage = data.last;       // 마지막 페이지 여부
+            const quizzes = data.content;
+            isLastPage = data.last;
 
-            // 첫 페이지 로딩이라면 그리드 초기화 (기존 로딩 문구 제거)
             if (page === 0) {
                 quizGrid.innerHTML = '';
             }
@@ -38,7 +31,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 카드 생성 및 추가 (기존 내용을 유지하면서 뒤에 붙임)
             quizzes.forEach(quiz => {
                 const card = document.createElement('div');
                 card.className = 'quiz-card';
@@ -62,11 +54,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 quizGrid.appendChild(card);
             });
 
-            // 더 보기 버튼 상태 관리
             if (isLastPage) {
-                btnLoadMore.style.display = 'none'; // 더 이상 데이터가 없으면 숨김
+                btnLoadMore.style.display = 'none';
             } else {
-                btnLoadMore.style.display = 'inline-block'; // 데이터가 남았으면 보임
+                btnLoadMore.style.display = 'inline-block';
             }
 
         } catch (error) {
@@ -77,24 +68,22 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // [추가] 더 보기 버튼 클릭 이벤트
     if (btnLoadMore) {
         btnLoadMore.addEventListener('click', () => {
             if (!isLastPage) {
-                currentPage++; // 페이지 번호 증가
-                loadQuizzes(currentPage); // 다음 페이지 로드
+                currentPage++;
+                loadQuizzes(currentPage);
             }
         });
     }
 
-    // === 3. 통계 불러오기 ===
     async function loadStats() {
         const userJson = localStorage.getItem('user');
         if (!userJson) return;
         const user = JSON.parse(userJson);
 
         try {
-            const res = await fetch(`http://localhost:8080/api/quiz/stats?userId=${user.id}`);
+            const res = await fetch(`http://140.245.76.252:8080/api/quiz/stats?userId=${user.id}`);
             if (res.ok) {
                 const stats = await res.json();
                 const statAttempts = document.getElementById('statAttempts');
@@ -115,11 +104,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // === 4. 퀴즈 풀기 모달 열기 ===
     function openQuizSolveModal(quiz) {
         if (!quizModal) return;
 
-        // UI 업데이트
         quizModal.querySelector('.quiz-book-title').innerHTML = `${quiz.bookTitle} <span class="quiz-difficulty ${quiz.difficulty === '쉬움' ? 'easy' : 'medium'}">${quiz.difficulty}</span>`;
         quizModal.querySelector('.quiz-question-section h3').textContent = quiz.question;
 
@@ -131,11 +118,9 @@ document.addEventListener('DOMContentLoaded', function() {
             ${createOptionHTML('D', quiz.optionD)}
         `;
 
-        // 현재 퀴즈 ID 저장
         quizModal.dataset.currentQuizId = quiz.id;
         currentQuizIdForComments = quiz.id;
 
-        // 좋아요 및 댓글 데이터 로드
         loadLikeStatus(quiz.id);
         loadComments(quiz.id);
 
@@ -154,21 +139,20 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
     }
 
-    // === 5. 정답 제출 (퀴즈 풀기) ===
     const submitQuizBtn = quizModal?.querySelector('.btn-submit-quiz');
     if (submitQuizBtn) {
         submitQuizBtn.addEventListener('click', async function() {
             const userJson = localStorage.getItem('user');
-            if (!userJson) return alert('로그인이 필요합니다.');
+            if (!userJson) return Swal.fire('오류', '로그인이 필요합니다.', 'warning');
             const user = JSON.parse(userJson);
 
             const selected = quizModal.querySelector('input[name="quiz-answer"]:checked');
-            if (!selected) return alert('답을 선택해주세요.');
+            if (!selected) return Swal.fire('알림', '답을 선택해주세요.', 'warning');
 
             const quizId = quizModal.dataset.currentQuizId;
 
             try {
-                const response = await fetch('http://localhost:8080/api/quiz/solve', {
+                const response = await fetch('http://140.245.76.252:8080/api/quiz/solve', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -182,21 +166,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.success) {
                     const result = data.result;
                     if(result.correct) {
-                        alert(`${result.message}\n\n[해설] ${result.explanation}`);
+                        Swal.fire({
+                            icon: 'success',
+                            title: '정답입니다! 🎉',
+                            text: result.explanation
+                        });
                     } else {
-                        alert(`${result.message}\n정답은 ${result.correctAnswer}입니다.\n\n[해설] ${result.explanation}`);
+                        Swal.fire({
+                            icon: 'error',
+                            title: '오답입니다.',
+                            html: `정답은 <b>${result.correctAnswer}</b>입니다.<br><br>${result.explanation}`
+                        });
                     }
                     closeModal(quizModal);
                     loadStats();
                 }
             } catch (e) {
                 console.error(e);
-                alert('제출 중 오류가 발생했습니다.');
+                Swal.fire('오류', '제출 중 오류가 발생했습니다.', 'error');
             }
         });
     }
 
-    // === 6. 퀴즈 만들기 (생성) ===
     const createQuizBtns = document.querySelectorAll('[id^="createQuizBtn"]');
     createQuizBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -216,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (createQuizSubmit) {
         createQuizSubmit.addEventListener('click', async function() {
             const userJson = localStorage.getItem('user');
-            if (!userJson) return alert('로그인이 필요합니다.');
+            if (!userJson) return Swal.fire('오류', '로그인이 필요합니다.', 'warning');
             const user = JSON.parse(userJson);
 
             const inputs = createQuizModal.querySelectorAll('.form-input');
@@ -234,12 +225,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const explanation = createQuizModal.querySelector('.form-textarea').value;
 
             if (!bookTitle || !question || !optionA || !optionB) {
-                alert('필수 항목을 모두 입력해주세요.');
+                Swal.fire('알림', '필수 항목을 모두 입력해주세요.', 'warning');
                 return;
             }
 
             try {
-                const response = await fetch('http://localhost:8080/api/quiz', {
+                const response = await fetch('http://140.245.76.252:8080/api/quiz', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -252,23 +243,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 const data = await response.json();
                 if (data.success) {
-                    alert('퀴즈가 성공적으로 등록되었습니다!');
+                    Swal.fire('성공', '퀴즈가 등록되었습니다!', 'success');
                     closeModal(createQuizModal);
-
-                    // 목록 갱신 (첫 페이지부터 다시 로드)
                     currentPage = 0;
                     loadQuizzes(0);
                 } else {
-                    alert('등록 실패: ' + data.message);
+                    Swal.fire('실패', data.message, 'error');
                 }
             } catch (e) {
                 console.error(e);
-                alert('오류가 발생했습니다.');
+                Swal.fire('오류', '오류가 발생했습니다.', 'error');
             }
         });
     }
 
-    // === 7. 좋아요(Like) 로직 ===
     async function loadLikeStatus(quizId) {
         const userJson = localStorage.getItem('user');
         if (!userJson) return;
@@ -277,12 +265,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const btnLike = document.getElementById('btnLike');
         const likeCount = document.getElementById('likeCount');
 
-        // 초기화
         btnLike.classList.remove('active');
         likeCount.textContent = '0';
 
         try {
-            const res = await fetch(`http://localhost:8080/api/comments/like?quizId=${quizId}&userId=${user.id}`);
+            const res = await fetch(`http://140.245.76.252:8080/api/comments/like?quizId=${quizId}&userId=${user.id}`);
             if (res.ok) {
                 const data = await res.json();
                 likeCount.textContent = data.count;
@@ -299,18 +286,17 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnLike) {
         btnLike.addEventListener('click', async function() {
             const userJson = localStorage.getItem('user');
-            if (!userJson) return alert('로그인이 필요합니다.');
+            if (!userJson) return Swal.fire('오류', '로그인이 필요합니다.', 'warning');
             const user = JSON.parse(userJson);
 
             try {
-                const res = await fetch('http://localhost:8080/api/comments/like', {
+                const res = await fetch('http://140.245.76.252:8080/api/comments/like', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ quizId: currentQuizIdForComments, userId: user.id })
                 });
                 const data = await res.json();
 
-                // UI 업데이트
                 const likeCount = document.getElementById('likeCount');
                 likeCount.textContent = data.count;
                 if (data.liked) {
@@ -324,7 +310,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // === 8. 댓글(Comment) 로직 ===
     async function loadComments(quizId) {
         const list = document.getElementById('commentList');
         const countSpan = document.getElementById('commentCount');
@@ -332,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function() {
         list.innerHTML = '<p style="text-align: center; color: #999;">로딩 중...</p>';
 
         try {
-            const res = await fetch(`http://localhost:8080/api/comments?quizId=${quizId}`);
+            const res = await fetch(`http://140.245.76.252:8080/api/comments?quizId=${quizId}`);
             const comments = await res.json();
 
             countSpan.textContent = comments.length;
@@ -364,14 +349,14 @@ document.addEventListener('DOMContentLoaded', function() {
         btnSubmitComment.addEventListener('click', async function() {
             const input = document.getElementById('commentInput');
             const content = input.value.trim();
-            if (!content) return alert('내용을 입력해주세요.');
+            if (!content) return Swal.fire('알림', '내용을 입력해주세요.', 'warning');
 
             const userJson = localStorage.getItem('user');
-            if (!userJson) return alert('로그인이 필요합니다.');
+            if (!userJson) return Swal.fire('오류', '로그인이 필요합니다.', 'warning');
             const user = JSON.parse(userJson);
 
             try {
-                const res = await fetch('http://localhost:8080/api/comments', {
+                const res = await fetch('http://140.245.76.252:8080/api/comments', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
@@ -385,16 +370,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     input.value = '';
                     loadComments(currentQuizIdForComments);
                 } else {
-                    alert('댓글 등록에 실패했습니다.');
+                    Swal.fire('실패', '댓글 등록에 실패했습니다.', 'error');
                 }
             } catch (e) {
                 console.error(e);
-                alert('오류가 발생했습니다.');
+                Swal.fire('오류', '오류가 발생했습니다.', 'error');
             }
         });
     }
 
-    // 모달 공통 닫기
     document.querySelectorAll('.modal-close').forEach(btn => {
         btn.addEventListener('click', function() {
             closeModal(quizModal);

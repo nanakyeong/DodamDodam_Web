@@ -13,4 +13,5 @@ public class RankingDto {
     private String scoreLabel;
     private int rank;
     private boolean isMe;
+    private String profileImageUrl;
 }

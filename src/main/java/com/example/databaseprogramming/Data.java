@@ -1,4 +1,4 @@
-package com.example.databaseprogramming.global.init;
+package com.example.databaseprogramming;
 
 import com.example.databaseprogramming.login.entity.User;
 import com.example.databaseprogramming.login.repository.UserRepository;

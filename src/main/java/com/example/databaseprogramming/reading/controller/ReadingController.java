@@ -18,7 +18,7 @@ public class ReadingController {
 
     private final ReadingService readingService;
 
-    // 1. 저장
+    // 저장
     @PostMapping
     public ResponseEntity<?> saveRecord(@RequestBody ReadingRecordDto dto) {
         try {
@@ -29,7 +29,7 @@ public class ReadingController {
         }
     }
 
-    // 2. 수정
+    // 수정
     @PutMapping
     public ResponseEntity<?> updateRecord(@RequestBody ReadingRecordDto dto) {
         try {
@@ -40,7 +40,7 @@ public class ReadingController {
         }
     }
 
-    // 3. 삭제
+    // 삭제
     @DeleteMapping
     public ResponseEntity<?> deleteRecord(
             @RequestParam Long userId,
@@ -53,7 +53,7 @@ public class ReadingController {
         }
     }
 
-    // 4. 상세 조회
+    // 상세 조회
     @GetMapping("/detail")
     public ResponseEntity<?> getRecordDetail(
             @RequestParam Long userId,
@@ -62,7 +62,7 @@ public class ReadingController {
         return ResponseEntity.ok(Map.of("success", true, "data", record)); // record가 null이어도 data: null로 전송
     }
 
-    // 5. 캘린더 데이터 조회
+    // 캘린더 데이터 조회
     @GetMapping("/calendar")
     public ResponseEntity<?> getCalendarData(
             @RequestParam Long userId,
@@ -75,5 +75,15 @@ public class ReadingController {
     @GetMapping("/stats")
     public ResponseEntity<?> getDashboardStats(@RequestParam Long userId) {
         return ResponseEntity.ok(readingService.getDashboardStats(userId));
+    }
+
+    @PutMapping("/stats/goal")
+    public ResponseEntity<?> updateWeeklyGoal(@RequestParam Long userId, @RequestParam int goal) {
+        try {
+            readingService.updateWeeklyGoal(userId, goal);
+            return ResponseEntity.ok(Map.of("success", true, "message", "목표가 수정되었습니다."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
     }
 }

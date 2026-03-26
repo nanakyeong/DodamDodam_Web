@@ -21,4 +21,6 @@ public interface ReadingRecordRepository extends JpaRepository<ReadingRecord, Lo
     List<ReadingRecord> findTop3ByUserIdOrderByReadingDateDesc(Long userId);
 
     int countByUserIdAndStatus(Long userId, String status);
+
+    void deleteByUserId(Long userId);
 }

@@ -1036,3 +1036,325 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-search {
+    padding: 0 1rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-search:hover {
+    background: #5a6fd6;
+}
+
+#coverPreview {
+    margin-top: 10px;
+    text-align: center;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px dashed #ddd;
+}
+
+#coverPreview img {
+    max-height: 150px;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.search-result-item {
+    display: flex;
+    gap: 15px;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.search-result-item:hover {
+    background: #f0f7ff;
+}
+
+.search-result-item img {
+    width: 50px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #eee;
+}
+
+.mypage-tabs {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+
+.tab-link {
+    background: none;
+    border: none;
+    padding: 10px 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #666;
+    transition: color 0.3s;
+}
+
+.tab-link.active {
+    color: #667eea;
+    font-weight: bold;
+    border-bottom: 2px solid #667eea;
+}
+
+.tab-link.danger.active {
+    color: #f44336;
+    border-bottom-color: #f44336;
+}
+
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.btn-icon-sm {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #888;
+    transition: color 0.2s;
+    padding: 0;
+}
+
+.btn-icon-sm:hover {
+    color: #667eea;
+}
+
+.like-section {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+    padding: 5px 10px;
+    background: #fff0f0;
+    border-radius: 20px;
+}
+
+#btnLike {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #ccc;
+    cursor: pointer;
+    transition: transform 0.2s, color 0.2s;
+    line-height: 1;
+}
+
+#btnLike:hover {
+    transform: scale(1.2);
+}
+
+#btnLike.active {
+    color: #ff6b6b;
+}
+
+.comment-section {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.comment-list {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.comment-item {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+}
+
+.comment-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.comment-user {
+    font-weight: bold;
+    color: #333;
+    margin-right: 5px;
+}
+
+.comment-content {
+    color: #555;
+}
+
+.comment-date {
+    font-size: 0.75rem;
+    color: #999;
+    float: right;
+}
+
+.comment-input-area {
+    display: flex;
+    gap: 8px;
+}
+
+.load-more-container {
+    text-align: center;
+    margin: 2rem 0;
+}
+
+#btnLoadMore {
+    padding: 0.8rem 2rem;
+    background: white;
+    border: 2px solid #667eea;
+    color: #667eea;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: none;
+}
+
+#btnLoadMore:hover {
+    background: #667eea;
+    color: white;
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+}
+
+/* =========================================
+   검색창 및 도서 미리보기 스타일
+   ========================================= */
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-search {
+    padding: 0 1rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-search:hover {
+    background: #5a6fd6;
+}
+
+#coverPreview {
+    margin-top: 10px;
+    text-align: center;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px dashed #ddd;
+}
+
+#coverPreview img {
+    max-height: 150px;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* =========================================
+   검색 결과 리스트 스타일
+   ========================================= */
+.search-result-item {
+    display: flex;
+    gap: 15px;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.search-result-item:hover {
+    background: #f0f7ff;
+}
+
+.search-result-item img {
+    width: 50px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #eee;
+}
+
+/* =========================================
+   마이페이지 탭 스타일
+   ========================================= */
+.mypage-tabs {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+
+.tab-link {
+    background: none;
+    border: none;
+    padding: 10px 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #666;
+    transition: color 0.3s;
+}
+
+.tab-link.active {
+    color: #667eea;
+    font-weight: bold;
+    border-bottom: 2px solid #667eea;
+}
+
+.tab-link.danger.active {
+    color: #f44336;
+    border-bottom-color: #f44336;
+}
+
+/* =========================================
+   목표 설정 헤더 및 아이콘 버튼
+   ========================================= */
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.btn-icon-sm {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #888;
+    transition: color 0.2s;
+    padding: 0;
+}
+
+.btn-icon-sm:hover {
+    color: #667eea;
+}

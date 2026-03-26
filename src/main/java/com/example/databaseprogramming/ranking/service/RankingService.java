@@ -3,7 +3,7 @@ package com.example.databaseprogramming.ranking.service;
 import com.example.databaseprogramming.login.entity.User;
 import com.example.databaseprogramming.login.repository.UserRepository;
 import com.example.databaseprogramming.quiz.repository.QuizAttemptRepository;
-import com.example.databaseprogramming.quiz.repository.QuizLikeRepository; // 추가됨
+import com.example.databaseprogramming.quiz.repository.QuizLikeRepository;
 import com.example.databaseprogramming.ranking.dto.RankingDto;
 import com.example.databaseprogramming.reading.repository.ReadingRecordRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ public class RankingService {
     private final UserRepository userRepository;
     private final ReadingRecordRepository readingRecordRepository;
     private final QuizAttemptRepository quizAttemptRepository;
-    private final QuizLikeRepository quizLikeRepository; // 추가됨
+    private final QuizLikeRepository quizLikeRepository;
 
     @Transactional(readOnly = true)
     public List<RankingDto> getRanking(String type, Long currentUserId) {
@@ -41,11 +41,9 @@ public class RankingService {
                 label = score + "권";
             }
             else if ("quiz".equals(type)) {
-                // 퀴즈 정답 점수 (문제당 10점)
                 int correctAnswers = quizAttemptRepository.countByUserIdAndIsCorrectTrue(user.getId());
                 int quizScore = correctAnswers * 10;
 
-                // 내가 만든 퀴즈가 받은 좋아요 가산점 (1개당 5점)
                 int receivedLikes = quizLikeRepository.countTotalLikesReceivedByCreator(user.getId());
                 int likeBonus = receivedLikes * 5;
 
@@ -60,6 +58,7 @@ public class RankingService {
                     .score(score)
                     .scoreLabel(label)
                     .isMe(user.getId().equals(currentUserId))
+                    .profileImageUrl(user.getProfileImageUrl())
                     .build());
         }
 

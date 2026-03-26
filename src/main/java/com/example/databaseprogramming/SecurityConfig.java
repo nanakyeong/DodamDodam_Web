@@ -1,4 +1,4 @@
-package com.example.databaseprogramming.config; // 패키지명 확인!
+package com.example.databaseprogramming; // 패키지명 확인!
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**","/api/auth/**", "/static/**", "/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**","/api/auth/**", "/static/**", "/**", "/uploads/**").permitAll()
                         .anyRequest().authenticated()
                 );
 

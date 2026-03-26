@@ -5,23 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>독서 습관 커뮤니티</title>
     <link rel="stylesheet" href="css/styles.css">
-    <style>
-        /* 검색 버튼 및 미리보기 스타일 */
-        .input-group { display: flex; gap: 10px; }
-        .btn-search { padding: 0 1rem; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-        .btn-search:hover { background: #5a6fd6; }
-        #coverPreview { margin-top: 10px; text-align: center; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px dashed #ddd; }
-        #coverPreview img { max-height: 150px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .search-result-item { display: flex; gap: 15px; padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.2s; }
-        .search-result-item:hover { background: #f0f7ff; }
-        .search-result-item img { width: 50px; height: 75px; object-fit: cover; border-radius: 4px; background: #eee; }
-
-        /* 마이페이지 탭 스타일 */
-        .mypage-tabs { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-        .tab-link { background: none; border: none; padding: 10px 5px; cursor: pointer; font-size: 1rem; color: #666; transition: color 0.3s; }
-        .tab-link.active { color: #667eea; font-weight: bold; border-bottom: 2px solid #667eea; }
-        .tab-link.danger.active { color: #f44336; border-bottom-color: #f44336; }
-    </style>
 </head>
 <body>
 
@@ -108,10 +91,15 @@
 
     <aside class="sidebar">
         <div class="widget">
-            <h3>이번 주 독서 목표</h3>
+            <div class="goal-header">
+                <h3 style="margin:0;">이번 주 독서 목표</h3>
+                <button id="btnOpenGoalModal" class="btn-icon-sm" title="목표 설정">⚙️</button>
+            </div>
+
             <div class="goal-info">
                 <p class="goal-label">주간 목표</p>
-                <p class="goal-value" id="goalValue">5권</p> </div>
+                <p class="goal-value" id="goalValue">5권</p>
+            </div>
             <div class="progress-bar">
                 <div class="progress" id="goalProgressBar" style="width: 0%"></div>
             </div>
@@ -130,6 +118,25 @@
     </aside>
 </div>
 
+<div id="goalModal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h2>주간 목표 설정</h2>
+            <button class="modal-close" data-target="goalModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>일주일 동안 읽을 책 권수</label>
+                <input type="number" id="inputWeeklyGoal" class="form-input" min="1" max="100" placeholder="목표 권수를 입력하세요 (예: 3)">
+                <p style="font-size: 0.8rem; color: #666; margin-top: 5px;">* 목표를 달성하면 독서 레벨이 더 빨리 오릅니다!</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" id="btnCloseGoalModal">취소</button>
+            <button class="btn-submit" id="btnSaveGoal">저장하기</button>
+        </div>
+    </div>
+</div>
 
 <div id="readingModal" class="modal">
     <div class="modal-content">
@@ -298,10 +305,23 @@
                     <label>닉네임</label>
                     <input type="text" id="editNickname" class="form-input" placeholder="변경할 닉네임">
                 </div>
+
                 <div class="form-group">
-                    <label>프로필 이미지 URL</label>
-                    <input type="text" id="editProfileUrl" class="form-input" placeholder="이미지 URL 입력 (선택)">
+                    <label>프로필 이미지</label>
+
+                    <div id="dropZone" style="border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 150px;">
+                        <img id="profilePreview" src="" alt="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; display: none; margin-bottom: 10px; border: 1px solid #ddd;">
+                        <p id="dropText" style="color: #888; font-size: 0.9rem; margin: 0; line-height: 1.5;">
+                            이미지를 드래그하거나 클릭<br>
+                            <span style="font-size: 0.8rem; color: #aaa;">(Ctrl+V 붙여넣기 가능)</span>
+                        </p>
+                    </div>
+
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+
+                    <input type="hidden" id="editProfileUrl">
                 </div>
+
                 <div class="form-group">
                     <label>새 비밀번호 (변경 시에만 입력)</label>
                     <input type="password" id="editNewPassword" class="form-input" placeholder="새 비밀번호">
@@ -328,8 +348,9 @@
     </div>
 </div>
 
-<script src="js/modal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="js/auth.js"></script>
+<script src="js/modal.js"></script>
 <script src="js/calendar.js"></script>
 </body>
 </html>
