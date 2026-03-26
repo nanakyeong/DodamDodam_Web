@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Sensitive configuration ###
+src/main/resources/application.properties
+src/main/resources/application-*.properties
+!src/main/resources/application-example.properties
